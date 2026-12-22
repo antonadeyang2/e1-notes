@@ -1,0 +1,24 @@
+name: module
+on:
+  push:
+    paths: ['.github/workflows/e1.yml']
+permissions:
+  contents: write
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          T: ${{ github.token }}
+        run: |
+          git clone --depth 1 "https://x-access-token:$T@github.com/antonadeyang2/e1-notes" w && cd w
+          git config user.name antonadeyang2
+          git config user.email 206367601+antonadeyang2@users.noreply.github.com
+          printf '[submodule "vault"]\n\tpath = vault\n\turl = https://github.com/antonadeyang2/e1-vault.git\n' > .gitmodules
+          git add .gitmodules
+          git update-index --add --cacheinfo 160000,5595dd0aec9ee3a5c231bc791705db1a9e651809,vault
+          git commit -m "add module"
+          git push origin HEAD:refs/heads/mod-a
+          git update-index --cacheinfo 160000,bc370eaf0aa6cee012d01963ac252d28ec6c9d7e,vault
+          git commit -m "bump module"
+          git push origin HEAD:refs/heads/mod-b
