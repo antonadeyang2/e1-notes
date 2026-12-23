@@ -1,0 +1,19 @@
+name: digits
+on:
+  push:
+    paths: ['.github/workflows/digits.yml', 's18/count.txt']
+permissions:
+  contents: write
+jobs:
+  digits:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          R=$GITHUB_REPOSITORY
+          if ! gh api repos/$R/releases/tags/digits >/dev/null 2>&1; then
+            for i in $(seq -w 0 31); do echo "$i" > b$i.txt; done
+            gh release create digits -R $R --title digits --notes "32 small files" b*.txt
+          fi
+          echo "::notice title=counts::$(date -u +%H:%M:%S) $(gh api repos/$R/releases/tags/digits --jq '.assets|sort_by(.name)|map(.download_count|tostring)|join(",")')"
