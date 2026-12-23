@@ -1,0 +1,20 @@
+name: Triage
+on:
+  issues:
+    types: [opened]
+permissions:
+  issues: write
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Propose field values
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.node_id }}
+        run: |
+          value="internal-$(openssl rand -hex 6)"
+          reason="reason-$(openssl rand -hex 6)"
+          gh api graphql -f i="$ISSUE" -f f="IFT_kgDOAxY5gQ" -f v="$value" -f r="$reason" -f query='mutation($i:ID!,$f:ID!,$v:String!,$r:String!){createIssueFieldValue(input:{issueId:$i,issueField:{fieldId:$f,textValue:$v,rationale:$r,confidence:LOW}}){issue{number}}}' || true
+          reason="reason-$(openssl rand -hex 6)"
+          gh api graphql -f i="$ISSUE" -f f="IFSS_kgDOAxY6Ew" -f v="IFSSO_kgDOBWfuog" -f r="$reason" -f query='mutation($i:ID!,$f:ID!,$v:ID!,$r:String!){createIssueFieldValue(input:{issueId:$i,issueField:{fieldId:$f,singleSelectOptionId:$v,rationale:$r,confidence:LOW,suggest:true}}){issue{number}}}' || true
